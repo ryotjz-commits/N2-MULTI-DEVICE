@@ -1,1 +1,67 @@
-
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f46e5">
+<title>N2 Smart Home — Multi Device</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div id="login" class="min-h-screen grid place-items-center p-4">
+  <form id="loginForm" class="bg-white border border-slate-200 rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
+    <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-indigo-600 text-white grid place-items-center"><i class="ph-bold ph-cpu text-2xl"></i></div><div><h1 class="font-bold text-xl">N2 Smart Home</h1><p class="text-xs text-slate-500">Multi-device control hub</p></div></div>
+    <label class="block text-sm font-medium">Admin Token<input id="adminToken" type="password" autocomplete="current-password" class="field mt-1" placeholder="Masukkan ADMIN_TOKEN" required></label>
+    <button class="btn-primary w-full">Masuk Dashboard</button>
+    <p id="loginError" class="text-sm text-rose-600"></p>
+  </form>
+</div>
+<div id="app" class="hidden min-h-screen lg:flex">
+  <div id="overlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden" onclick="N2.closeSidebar()"></div>
+  <aside id="sidebar" class="fixed lg:sticky z-40 top-0 h-screen w-72 bg-white border-r border-slate-200 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform">
+    <div>
+      <div class="h-16 px-5 border-b flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white grid place-items-center"><i class="ph-bold ph-cpu text-xl"></i></div><div><b class="text-slate-900">N2 <span class="text-indigo-600">Smart Home</span></b><p class="text-[11px] text-slate-400">Multi Device Hub</p></div></div>
+      <nav class="p-3 space-y-1">
+        <p class="nav-caption">Menu Utama</p>
+        <button class="nav-btn active" data-view="overview"><i class="ph-fill ph-squares-four"></i> Dashboard Kontrol</button>
+        <button class="nav-btn" data-view="devices"><i class="ph ph-devices"></i> Manajemen Perangkat <span id="navCount" class="ml-auto text-xs bg-slate-100 rounded-full px-2 py-0.5">0</span></button>
+        <button class="nav-btn" data-view="logs"><i class="ph ph-terminal-window"></i> Log Aktivitas</button>
+      </nav>
+    </div>
+    <div class="p-4 border-t"><div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3"><div class="flex gap-2 items-center text-emerald-800 text-xs font-semibold"><span id="connDot" class="w-2 h-2 rounded-full bg-amber-500"></span><span id="connText">Belum terhubung</span></div><p id="apiPreview" class="text-[10px] text-emerald-700/70 font-mono mt-1 break-all">API belum disetel</p></div><button id="logoutBtn" class="text-xs text-slate-500 hover:text-rose-600 mt-3">Keluar</button></div>
+  </aside>
+  <main class="min-w-0 flex-1">
+    <header class="h-16 sticky top-0 z-20 bg-white/90 backdrop-blur border-b flex items-center justify-between px-4 sm:px-7 gap-3">
+      <div class="flex items-center gap-3"><button id="menuBtn" class="lg:hidden text-2xl"><i class="ph ph-list"></i></button><div><h1 id="pageTitle" class="font-bold">Dashboard Kontrol</h1><p class="hidden sm:block text-xs text-slate-500">Pantau dan kendalikan seluruh perangkat ESP32</p></div></div>
+      <div class="flex items-center gap-2"><select id="filter" class="field !w-auto text-xs"><option value="ALL">Semua Perangkat</option></select><button id="addTop" class="btn-primary text-xs"><i class="ph-bold ph-plus"></i><span class="hidden sm:inline">Tambah Perangkat</span><span class="sm:hidden">Baru</span></button></div>
+    </header>
+    <div class="p-4 sm:p-7 max-w-screen-2xl mx-auto space-y-6">
+      <section id="view-overview" class="space-y-6">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+          <div class="kpi"><p>Perangkat Online</p><strong id="kOnline">0 / 0</strong><i class="ph-duotone ph-wifi-high"></i></div>
+          <div class="kpi"><p>Relay Aktif</p><strong id="kRelays">0</strong><i class="ph-duotone ph-toggle-right"></i></div>
+          <div class="kpi"><p>Suhu Rata-rata</p><strong id="kTemp">—</strong><i class="ph-duotone ph-thermometer"></i></div>
+          <div class="kpi"><p>Perangkat Terdaftar</p><strong id="kTotal">0</strong><i class="ph-duotone ph-cpu"></i></div>
+        </div>
+        <div class="flex justify-between items-center"><h2 class="section-title">Panel Kontrol Perangkat</h2><span id="filterLabel" class="text-xs text-slate-500">Semua perangkat</span></div>
+        <div id="deviceGrid" class="grid md:grid-cols-2 2xl:grid-cols-3 gap-4"></div>
+      </section>
+      <section id="view-devices" class="hidden space-y-4">
+        <div class="flex items-center justify-between"><div><h2 class="section-title">Manajemen Perangkat</h2><p class="text-xs text-slate-500 mt-1">Provisioning token unik untuk setiap ESP32.</p></div><button id="addDevices" class="btn-primary text-xs"><i class="ph-bold ph-plus"></i> Tambah</button></div>
+        <div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-sm"><thead><tr><th>Nama</th><th>Device ID</th><th>Tipe</th><th>Status</th><th>Terakhir Aktif</th><th></th></tr></thead><tbody id="deviceRows"></tbody></table></div>
+      </section>
+      <section id="view-logs" class="hidden space-y-3"><h2 class="section-title">Log Aktivitas</h2><div id="logs" class="console rounded-2xl p-4 space-y-2 min-h-48"></div></section>
+    </div>
+  </main>
+</div>
+<div id="deviceModal" class="modal hidden"><form id="deviceForm" class="modal-card space-y-4"><div class="flex justify-between"><h2 class="font-bold text-lg">Tambah Perangkat</h2><button type="button" id="closeModal"><i class="ph ph-x text-xl"></i></button></div>
+<label class="text-sm block">Nama perangkat<input id="devName" class="field mt-1" placeholder="Contoh: Ruang Tamu" required maxlength="80"></label>
+<label class="text-sm block">Device ID<input id="devId" class="field mt-1" placeholder="contoh: n2-ruang-tamu" pattern="[A-Za-z0-9_-]{2,48}" required></label>
+<p class="text-xs text-slate-500">ID unik, hanya huruf, angka, garis bawah, dan strip. Token dibuat otomatis dan hanya ditampilkan sekali.</p>
+<div class="flex justify-end gap-2"><button type="button" id="cancelModal" class="btn-muted">Batal</button><button class="btn-primary">Buat Token</button></div><div id="tokenResult" class="hidden token-box"></div></form></div>
+<div id="toast" class="toast hidden"></div>
+<script src="./js/config.js"></script><script src="./js/app.js"></script>
+</body></html>
